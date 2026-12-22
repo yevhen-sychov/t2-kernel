@@ -29,8 +29,8 @@ inputs.t2-kernel.url = "github:yevhen-sychov/t2-kernel";
 
 # NixOS module
 boot.kernelPackages = inputs.t2-kernel.legacyPackages.x86_64-linux.linuxPackages;
-nix.settings.extra-substituters = [ "https://ysychov-kernerl-t2.cachix.org" ];
-nix.settings.extra-trusted-public-keys = [ "ysychov-kernerl-t2.cachix.org-1:4oK/I9XNNjthovsa+oHue8xFBj7q29yHeE83qq8ca5I=" ];
+nix.settings.extra-substituters = [ "https://ysychov-kernel-t2.cachix.org" ];
+nix.settings.extra-trusted-public-keys = [ "ysychov-kernel-t2.cachix.org-1:i1NqVFwdPWwrYL6NJbgTLgYwRz5wVPqgfMH8cuWOve8=" ];
 ```
 
 Then `nix flake update t2-kernel` + rebuild whenever you want the latest.

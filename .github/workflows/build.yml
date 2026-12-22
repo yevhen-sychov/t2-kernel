@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CACHE: ysychov-kernerl-t2
+  CACHE: ysychov-kernel-t2
 
 jobs:
   kernel:
