@@ -15,7 +15,13 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      kernel = pkgs.callPackage ./pkgs/linux-t2.nix { };
+      # Not callPackage: that would wrap the result in an `override` for this
+      # file's arguments, while NixOS calls kernel.override { features = ...; }
+      # expecting the kernel's own.
+      kernel = import ./pkgs/linux-t2.nix {
+        inherit (pkgs) lib buildLinux fetchurl;
+        inherit (pkgs.linuxKernel) kernelPatches;
+      };
     in
     {
       packages.${system} = {

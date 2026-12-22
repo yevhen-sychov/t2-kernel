@@ -1,58 +1,69 @@
-# linux_7_3 + t2linux patches for MacBookPro16,1, prebuilt by CI into Cachix.
+# Linux + t2linux patches for a MacBookPro16,1 (T2), prebuilt by CI into Cachix.
 #
-# Not nixos-hardware's linux-t2: its generic.nix still targets the old
-# applesmc stack, while the patch set in ./patches.json (pinned t2linux
-# commit + hashes) replaced it with macsmc and apple-bce with t2bce_*. The
-# Kconfig list mirrors t2linux's own distro kernel build
-# (T2-Debian-and-Ubuntu-Kernel build.sh).
+# Everything comes from t2linux/linux-t2-patches, synced daily by ../update.py:
+#   * patches.json  -- the pinned patch commit + per-patch hashes, and the
+#                      kernel.org release t2linux targets (its `version` file)
+#   * extra_config  -- t2linux's own Kconfig list, verbatim
+# So the kernel is always the exact version the patches were made for, and
+# never depends on which linux_* attributes nixpkgs still carries.
 #
-# Bumping: when moving to the next kernel, change linux_7_3 below and
-# regenerate patches.json from the t2linux commit that targets it.
+# Not nixos-hardware's linux-t2: its patch set still uses the old applesmc
+# stack and lacks the MacBookPro16,1 dGPU and BCM4364 Wi-Fi patches.
 {
   lib,
+  buildLinux,
   fetchurl,
-  linux_7_3,
+  kernelPatches,
 }:
 
 let
   patchset = lib.importJSON ./patches.json;
+  inherit (patchset.kernel) version;
+
+  # CONFIG_FOO=m -> FOO = option module. `option` makes each one optional, so
+  # a symbol that does not exist in this kernel (or this arch) is dropped
+  # instead of failing the build; mkForce lets t2linux's value win over
+  # nixpkgs' common-config where the two disagree.
+  answers = with lib.kernel; {
+    y = yes;
+    m = module;
+    n = no;
+  };
+  extraConfig = lib.listToAttrs (
+    lib.concatMap (
+      line:
+      let
+        m = builtins.match "CONFIG_([A-Za-z0-9_]+)=([ymn])[[:space:]]*" line;
+      in
+      lib.optional (m != null) {
+        name = builtins.elemAt m 0;
+        value = lib.mkForce (lib.kernel.option answers.${builtins.elemAt m 1});
+      }
+    ) (lib.splitString "\n" (builtins.readFile ./extra_config))
+  );
 in
-linux_7_3.override {
-  kernelPatches = map (p: {
+buildLinux {
+  pname = "linux-t2";
+  inherit version;
+  src = fetchurl { inherit (patchset.kernel) url hash; };
+
+  kernelPatches = [
+    # what nixpkgs' own linux_* kernels carry
+    kernelPatches.bridge_stp_helper
+    kernelPatches.request_key_helper
+  ]
+  ++ map (p: {
     inherit (p) name;
     patch = fetchurl {
       inherit (p) name hash;
       url = patchset.base_url + p.name;
     };
   }) patchset.patches;
-  structuredExtraConfig = with lib.kernel; {
-    STAGING = yes;
-    T2BCE_CORE = module;
-    T2BCE_DMA = module;
-    T2BCE_VHCI = module;
-    T2BCE_AUDIO = module;
-    T2BCE_AVE = module;
-    MFD_MACSMC_CORE = module;
-    MACSMC_ACPI = module;
-    MACSMC_WDT = module;
-    MACSMC_LIGHT = module;
-    MACSMC_ACCEL = module;
-    MACSMC_POWER = module;
-    RTC_DRV_MACSMC = module;
-    LEDS_MACSMC = module;
-    SENSORS_MACSMC_HWMON = module;
-    APPLE_GMUX = module;
-    APFS_FS = module;
-    BRCMFMAC = module;
-    BT_BCM = module;
-    BT_HCIBCM4377 = module;
-    BT_HCIUART = module;
-    BT_HCIUART_BCM = yes;
-    HID_APPLE = module;
-    HID_APPLETB_BL = module;
-    HID_APPLETB_KBD = module;
-    HID_MAGICMOUSE = module;
-    DRM_APPLETBDRM = module;
-    HID_SENSOR_ALS = module;
+
+  structuredExtraConfig = extraConfig;
+
+  extraMeta = {
+    branch = lib.versions.majorMinor version;
+    description = "Linux ${version} with t2linux patches (${builtins.substring 0 12 patchset.rev})";
   };
 }

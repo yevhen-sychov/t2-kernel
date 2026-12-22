@@ -1,21 +1,64 @@
-name: build
+name: update and build
 
+# Daily: sync with t2linux/linux-t2-patches + nixpkgs, build the kernel if
+# that changed it, and only then commit -- so `main` always points at a
+# kernel that is already in Cachix. A failed build commits nothing.
 on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: build
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  CACHE: ysychov-kernerl-t2
 
 jobs:
   kernel:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: ${{ env.CACHE }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      # Not on push: a push is a manual change to build as-is.
+      - name: Update patches and nixpkgs
+        if: github.event_name != 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -I update.py
+          nix flake update
+
+      - name: Already cached?
+        id: check
+        run: |
+          out=$(nix eval --raw .#kernel.outPath)
+          echo "kernel: $out"
+          if nix path-info --store "https://$CACHE.cachix.org" "$out" >/dev/null 2>&1; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
       # A kernel build needs more disk than the runner has free by default.
       - uses: jlumbroso/free-disk-space@main
+        if: steps.check.outputs.build == 'true'
         with:
           tool-cache: true
           android: true
@@ -25,15 +68,22 @@ jobs:
           docker-images: true
           swap-storage: false
 
-      - uses: actions/checkout@v4
+      # cachix-action pushes everything new at the end of the job.
+      - name: Build
+        if: steps.check.outputs.build == 'true'
+        run: nix build -L .#kernel .#kernel.dev
 
-      - uses: cachix/install-nix-action@v31
-
-      - uses: cachix/cachix-action@v16
-        with:
-          name: ysychov-kernerl-t2
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-
-      # Builds the kernel and its modules (the store paths boot.kernelPackages
-      # pulls in); cachix-action pushes everything new at the end of the job.
-      - run: nix build -L .#kernel .#kernel.dev
+      - name: Commit update
+        if: github.event_name != 'push'
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          version=$(jq -r .kernel.version pkgs/patches.json)
+          rev=$(jq -r .rev pkgs/patches.json | cut -c1-12)
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "linux-t2 $version (t2linux $rev)"
+          git push
