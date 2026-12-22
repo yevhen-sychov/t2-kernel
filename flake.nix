@@ -6,8 +6,8 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   nixConfig = {
-    extra-substituters = [ "https://ysychov-kernerl-t2.cachix.org" ];
-    extra-trusted-public-keys = [ "ysychov-kernerl-t2.cachix.org-1:4oK/I9XNNjthovsa+oHue8xFBj7q29yHeE83qq8ca5I=" ];
+    extra-substituters = [ "https://ysychov-kernel-t2.cachix.org" ];
+    extra-trusted-public-keys = [ "ysychov-kernel-t2.cachix.org-1:i1NqVFwdPWwrYL6NJbgTLgYwRz5wVPqgfMH8cuWOve8=" ];
   };
 
   outputs =
