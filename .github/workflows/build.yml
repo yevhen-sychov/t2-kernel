@@ -1,8 +1,10 @@
 name: update and build
 
-# Daily: sync with t2linux/linux-t2-patches + nixpkgs, build the kernel if
-# that changed it, and only then commit -- so `main` always points at a
-# kernel that is already in Cachix. A failed build commits nothing.
+# Daily: sync with t2linux/linux-t2-patches; only when that brought something
+# new, also bump nixpkgs (a nixpkgs bump alone would rebuild the same kernel
+# version with a new toolchain and make every consumer download it again).
+# Build what Cachix lacks, and only then commit -- so `main` always points at
+# a kernel that is already in Cachix. A failed build commits nothing.
 on:
   schedule:
     - cron: "0 4 * * *"
@@ -43,7 +45,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 -I update.py
-          nix flake update
+          if git diff --quiet -- pkgs/; then
+            echo "t2linux unchanged: keeping nixpkgs pinned, nothing to do"
+          else
+            nix flake update
+          fi
 
       - name: Already cached?
         id: check
@@ -83,7 +89,8 @@ jobs:
           fi
           version=$(jq -r .kernel.version pkgs/patches.json)
           rev=$(jq -r .rev pkgs/patches.json | cut -c1-12)
+          nixpkgs=$(jq -r .nodes.nixpkgs.locked.rev flake.lock | cut -c1-12)
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -m "linux-t2 $version (t2linux $rev)"
+              commit -m "linux-t2 $version (t2linux $rev, nixpkgs $nixpkgs)"
           git push
