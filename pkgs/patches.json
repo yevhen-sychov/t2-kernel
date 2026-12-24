@@ -1,10 +1,10 @@
 {
-  "rev": "b9de56a518d8823a2ea040209f56acf73bfdad24",
-  "base_url": "https://raw.githubusercontent.com/t2linux/linux-t2-patches/b9de56a518d8823a2ea040209f56acf73bfdad24/",
+  "rev": "d9862ab15f87bb80ae0aad2b753847109a737e29",
+  "base_url": "https://raw.githubusercontent.com/t2linux/linux-t2-patches/d9862ab15f87bb80ae0aad2b753847109a737e29/",
   "kernel": {
-    "version": "7.3.10",
-    "url": "mirror://kernel/linux/kernel/v7.x/linux-7.3.10.tar.xz",
-    "hash": "sha256-QtDpenVz83e5jzcraaccTnVRyWlJN5FxNPB21JYQMKE="
+    "version": "7.4",
+    "url": "mirror://kernel/linux/kernel/v7.x/linux-7.4.tar.xz",
+    "hash": "sha256-WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY="
   },
   "patches": [
     {
@@ -25,15 +25,15 @@
     },
     {
       "name": "3001-treewide-Add-backend-for-macsmc.patch",
-      "hash": "sha256-VfZdp6fEmc5jKAkWZkOCM1TkHyUB7gV6X0UdmhGw54o="
+      "hash": "sha256-Jofp8f8SWqvS4LpySb0rJ+rnZ5/m45FMeeVVsHq9do8="
     },
     {
       "name": "3002-platform-x86-add-backend-for-macsmc-in-intel-macs.patch",
-      "hash": "sha256-ir1WLnn8Z+8WDWlpUr3r71t9ciRyYg6yNzg7A6i0T3M="
+      "hash": "sha256-nifkhkghyUNW1Up1fJDrpQ/P1cuuvNNzfj6B3sXCPjI="
     },
     {
       "name": "3003-watchdog-add-driver-for-apple-smc.patch",
-      "hash": "sha256-vFJDIspIF0GLfhf8VTGLS6ez7bPbDbdc4JoJvMx6NiI="
+      "hash": "sha256-K/e/Whq7ZryzPM0xpCKy7dhSrGH//qXnHKUUbToVtNE="
     },
     {
       "name": "3004-iio-light-add-new-driver-for-macsmc.patch",
@@ -45,11 +45,11 @@
     },
     {
       "name": "3006-leds-add-support-for-macsmc-kbl.patch",
-      "hash": "sha256-4C3eVaZOBJvOIKx+81Ac3O1pLB0Nw6vaw7ecJ9PtY50="
+      "hash": "sha256-0zxaGrGuZ7k9K03xlpB9CmJUQlhY3iFyg56X8kUO9lY="
     },
     {
       "name": "3007-rtc-add-support-for-x86-macs-in-macsmc-rtc.patch",
-      "hash": "sha256-bYpUcJVyZ8o5FMl/eN57I5CXyViY9Z7XWWwTaywQ9SI="
+      "hash": "sha256-P3T2UjdyQVE0tjpjYoZ/ldlh8a0eXpmLKxPliezPbwI="
     },
     {
       "name": "3008-treewide-Add-a-flag-to-detect-the-Apple-T2-chip.patch",
@@ -73,31 +73,19 @@
     },
     {
       "name": "3013-hwmon-add-support-for-x86-macs-in-macsmc-hwmon.patch",
-      "hash": "sha256-FeEDLIrpRYJLmosmHs5jgFZnS5YKOlE+b6TDrzW/ihk="
+      "hash": "sha256-eOymGFzA26bCNBIk/UBEndpYXQh4MYy5p5IfkwkVarI="
     },
     {
       "name": "3014-mfd-macsmc-add-ioctl-to-access-smc-keys.patch",
       "hash": "sha256-Vpo0W16og791SkueKfAtMH0nU1bCHaJDTysdmToHGaI="
     },
     {
-      "name": "3015-hwmon-Remove-applesmc.patch",
-      "hash": "sha256-mzLAfvci3e7mk9zVwDdGC9TSRC0RBtp7nz+Uol+M/yA="
-    },
-    {
       "name": "4001-asahi-trackpad.patch",
-      "hash": "sha256-RuYI0t+rMu29wSkVT4suYJgGzS1ZruN/HBZWkLivlDw="
-    },
-    {
-      "name": "4003-HID-apple-ignore-the-trackpad-on-T2-Macs.patch",
-      "hash": "sha256-LLZzcysLTuQrSXWXbdq7AASxfMInQoqpWzRNZAKws9k="
+      "hash": "sha256-qfOgrsGQfRovRW9sJMTCstxL/nlfyphergHrQjjHkaE="
     },
     {
       "name": "4004-HID-magicmouse-Add-support-for-trackpads-found-on-T2.patch",
-      "hash": "sha256-kUnbtl/54cihscirl9kP0Gsot7bdP0rYKlj6gQ10hk0="
-    },
-    {
-      "name": "5001-HID-appletb-kbd-add-option-to-switch-default-layer-o.patch",
-      "hash": "sha256-KV5DTjALzNugs92Jum6VUt0wgblK/6PG1KorovHcIX0="
+      "hash": "sha256-gzfUjuTu3v5j1evKT+fTiVNy0JJ0GKEpn5TvRfbw/Jg="
     },
     {
       "name": "7001-drm-i915-fbdev-Discard-BIOS-framebuffers-exceeding-h.patch",
@@ -112,12 +100,8 @@
       "hash": "sha256-x4xMki224lEG1DzPOZfLrYSlZwjmAYqUw9k2qq7A4XE="
     },
     {
-      "name": "7004-drm-amd-pm-use-the-VBIOS-trained-UCLK-levels-on-the-MacBookPro16-1.patch",
-      "hash": "sha256-1ytV5Pjhw4dNkB91bA5fObPa6mXGtGusfavqcsKZykc="
-    },
-    {
       "name": "8001-Add-APFS-driver.patch",
-      "hash": "sha256-xnHuaSAsTcbbpeSvd7RDEmFo25juAHD3RwpqhVtEPzU="
+      "hash": "sha256-wXjV32P3Dh/gQy09Y4LnhU0CYnRpc0Xj/R4DgI9Rn1Y="
     },
     {
       "name": "8002-Necessary-modifications-to-build-APFS-with-the-kerne.patch",
@@ -134,10 +118,6 @@
     {
       "name": "9003-Bluetooth-Enable-internal-controller-on-MacPro7-1.patch",
       "hash": "sha256-/OGk0ekPG9/BWUCEKTegx2W3Lre34T5Sh+6dGHhdPgg="
-    },
-    {
-      "name": "9003-PATCH-wireless-next-v2-wifi-brcmfmac-Improve-D3-substate-entering-timeout-handling.patch",
-      "hash": "sha256-mvk8p5hEWN3CL1Ye/i9BcTFA3mcb6jBxOLJhLat1ccg="
     },
     {
       "name": "9004-t2fanrd.patch",
