@@ -1,6 +1,6 @@
 {
-  "rev": "d9862ab15f87bb80ae0aad2b753847109a737e29",
-  "base_url": "https://raw.githubusercontent.com/t2linux/linux-t2-patches/d9862ab15f87bb80ae0aad2b753847109a737e29/",
+  "rev": "dac1c80e6d318a90eac39fffb1c564f1b04370ea",
+  "base_url": "https://raw.githubusercontent.com/t2linux/linux-t2-patches/dac1c80e6d318a90eac39fffb1c564f1b04370ea/",
   "kernel": {
     "version": "7.4",
     "url": "mirror://kernel/linux/kernel/v7.x/linux-7.4.tar.xz",
@@ -101,7 +101,7 @@
     },
     {
       "name": "8001-Add-APFS-driver.patch",
-      "hash": "sha256-wXjV32P3Dh/gQy09Y4LnhU0CYnRpc0Xj/R4DgI9Rn1Y="
+      "hash": "sha256-MWTDA/YOuqEBUrkCbyfiASmm9qsSCeveTo8JlrkdaJU="
     },
     {
       "name": "8002-Necessary-modifications-to-build-APFS-with-the-kerne.patch",
